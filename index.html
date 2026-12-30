@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mon Coach Sport</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1216;--card:#1a1f26;--line:#2b323c;--txt:#f2f4f7;--mut:#98a2b0;--acc:#c6ff3d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+h1{font-size:28px;letter-spacing:-.5px;margin-bottom:4px}h2{font-size:18px;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;background:var(--line);color:var(--txt);cursor:pointer;transition:transform .1s,background .2s}
+button:active{transform:scale(.96)}
+.main{background:var(--acc);color:#111;width:100%;margin-top:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+.on{background:var(--acc);color:#111}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0f1216ee;border-top:1px solid var(--line)}
+nav button{flex:1;max-width:160px;padding:12px 4px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--acc);transition:width .6s}
+li{list-style:none;display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+li span:last-child{color:var(--mut);white-space:nowrap}
+.ring{position:relative;width:220px;height:220px;margin:16px auto}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:12;stroke:var(--line)}
+.ring .p{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:628;transition:stroke-dashoffset 1s linear}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:58px;font-variant-numeric:tabular-nums}
+.count{font-size:130px;font-weight:800;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.pop{animation:pop .3s}@keyframes pop{40%{transform:scale(1.18);color:var(--acc)}}
+video{width:100%;max-height:30vh;object-fit:cover;border-radius:14px;transform:scaleX(-1);background:#000}
+.pad{width:100%;height:42vh;font-size:22px;touch-action:manipulation;user-select:none}
+.done{font-size:80px;text-align:center;animation:pop .8s 2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const KEY='coach';
+let S={cfg:null,done:0,log:[],best:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const buzz=p=>navigator.vibrate&&navigator.vibrate(p);
+
+// [nom salle, nom maison, type]  type: r=répétitions, s=secondes, c=cardio (min)
+const EX={
+ pec:[['Développé couché','Pompes'],['Développé incliné haltères','Pompes pieds surélevés'],['Écarté à la machine','Pompes mains larges']],
+ dos:[['Tirage vertical','Tirage avec sac à dos (buste penché)'],['Rowing assis à la poulie','Superman'],['Rowing haltère','Rowing sous une table solide']],
+ jam:[['Presse à cuisses','Squats'],['Squat guidé','Fentes avant'],['Leg extension','Squats bulgares (chaise)']],
+ isc:[['Leg curl','Pont fessier'],['Soulevé de terre roumain','Pont fessier une jambe'],['Hip thrust','Hip thrust sur canapé']],
+ epa:[['Développé épaules haltères','Pompes piquées'],['Élévations latérales','Élévations latérales (bouteilles)'],['Oiseau à la machine','Y-T-W au sol']],
+ bic:[['Curl haltères','Curl avec sac à dos'],['Curl marteau','Curl marteau (bouteilles)']],
+ tri:[['Extension triceps poulie','Dips sur chaise'],['Barre au front','Pompes serrées']],
+ abd:[['Gainage','Gainage','s'],['Crunch à la poulie','Crunchs'],['Relevés de jambes','Relevés de jambes au sol']],
+ car:[['Rameur ou vélo','Jumping jacks','c'],['Tapis incliné','Mountain climbers','c']]
+};
+const DAYS={
+ fA:['Corps entier A','jam pec dos epa abd isc bic tri'],fB:['Corps entier B','isc dos pec jam abd epa tri bic'],fC:['Corps entier C','jam epa dos pec abd isc bic tri'],
+ push:['Poussée (pecs, épaules, triceps)','pec epa pec tri epa abd pec tri'],pull:['Tirage (dos, biceps)','dos dos bic dos epa abd bic dos'],legs:['Jambes et fessiers','jam isc jam isc abd jam isc abd'],
+ up:['Haut du corps','pec dos epa dos pec bic tri abd'],low:['Bas du corps et abdos','jam isc abd jam isc abd jam abd']
+};
+const PHASE=w=>w<3?['Adaptation','On apprend les mouvements, charges légères. Garde 3 répétitions en réserve.',-1]
+ :w<7?['Progression','Ajoute un peu de poids ou 1 à 2 répétitions chaque semaine. Garde 2 en réserve.',0]
+ :w<8?['Intensification','Semaine la plus dure. Garde 1 répétition en réserve, technique propre.',1]
+ :['Récupération','On allège pour récupérer avant de recommencer.',-1];
+const GOAL={muscle:['8-12',90],poids:['12-15',45],forme:['10-15',60]};
+
+function split(c){const beg=c.niv==1;
+ return {2:['fA','fB'],3:beg?['fA','fB','fC']:['push','pull','legs'],4:['up','low','up','low'],5:['push','pull','legs','up','low']}[c.jours]}
+const week=()=>Math.min(8,Math.floor(S.done/S.cfg.jours)%8+1);
+function session(i){
+ const c=S.cfg,w=week(),ph=PHASE(w),[titre,slots]=DAYS[split(c)[i]],[reps,rest]=GOAL[c.but];
+ let sets=Math.max(2,Math.min(4,(c.niv==1?3:c.niv==2?3:4)+ph[2]));
+ const cardio=c.but=='poids'?8:0;
+ while(sets>2&&5+cardio+3*(sets*(45+rest)+45)/60>c.duree)sets--;
+ const n=Math.max(3,Math.min(8,Math.floor((c.duree-5-cardio)*60/(sets*(45+rest)+45))));
+ const seen={},list=slots.split(' ').slice(0,n).map(m=>{
+  seen[m]=seen[m]??(i>1&&['up','low'].includes(split(c)[i])?1:0);
+  const e=EX[m][seen[m]++%EX[m].length];
+  return {nom:e[c.lieu=='salle'?0:1],sets,rest,val:e[2]=='s'?(15+c.niv*10+(w>2&&w<8?10:0))+' s':reps+' rép.'}});
+ if(cardio){const e=EX.car[i%2];list.push({nom:e[c.lieu=='salle'?0:1],sets:1,rest:0,val:cardio+' min'})}
+ return {titre,list,min:Math.round(5+cardio+n*(sets*(45+rest)+45)/60)};
+}
+
+let tab='prog',timer,cam,stream,lock;
+function stop(){clearInterval(timer);timer=0;cancelAnimationFrame(cam);cam=0;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;lock&&lock.release().catch(()=>{});lock=null}
+const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
+function nav(){ $('#nav').innerHTML=S.cfg?[['prog','Programme'],['pompes','Pompes'],['suivi','Suivi']].map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${l}</button>`).join(''):''}
+function go(t){stop();tab=t;nav();scrollTo(0,0);({prog:home,pompes,suivi})[t]()}
+
+// --- Questionnaire ---
+const Q=[['but','Ton objectif',[['muscle','Prendre du muscle'],['poids','Perdre du poids'],['forme','Être en forme']]],
+ ['niv','Ton niveau',[[1,'Débutant'],[2,'Intermédiaire'],[3,'Avancé']]],
+ ['lieu','Où tu t’entraînes',[['salle','Salle de sport'],['maison','Maison']]],
+ ['jours','Séances par semaine',[[2,'2'],[3,'3'],[4,'4'],[5,'5']]],
+ ['duree','Temps par séance',[[30,'30 min'],[45,'45 min'],[60,'60 min']]]];
+let draft;
+function setup(){draft={but:'muscle',niv:1,lieu:'salle',jours:3,duree:45,...S.cfg};drawSetup();$('#nav').innerHTML=''}
+function drawSetup(){app.innerHTML='<h1>Ton programme</h1><p class="mut">5 réponses et c’est prêt.</p>'+Q.map(([k,t,o])=>`<div class="card"><b>${t}</b><div class="row" style="margin-top:10px">${o.map(([v,l])=>`<button class="${draft[k]==v?'on':''}" onclick="draft.${k}=${typeof v=='number'?v:`'${v}'`};drawSetup()">${l}</button>`).join('')}</div></div>`).join('')+'<button class="main" onclick="S.cfg=draft;S.done=0;save();go(\'prog\')">Créer mon programme</button><p class="mut" style="margin-top:12px">Arrête en cas de douleur. Si tu as un souci de santé, demande l’avis d’un médecin avant.</p>'}
+
+// --- Programme ---
+let sel;
+function home(i){
+ const c=S.cfg,w=week(),ph=PHASE(w),sp=split(c);sel=i??S.done%c.jours;const s=session(sel);
+ app.innerHTML=`<h1>Semaine ${w}/8</h1><p><b style="color:var(--acc)">${ph[0]}</b></p><p class="mut">${ph[1]}</p>
+ <div class="bar"><i style="width:${w/8*100}%"></i></div>
+ <div class="row" style="margin-top:16px">${sp.map((d,k)=>`<button class="${k==sel?'on':''}" onclick="home(${k})">J${k+1}</button>`).join('')}</div>
+ <div class="card"><h2 style="margin-top:0">${s.titre}</h2><p class="mut">Environ ${s.min} min, échauffement de 5 min compris</p>
+ <ul>${s.list.map(e=>`<li><span>${e.nom}</span><span>${e.sets>1?e.sets+' × ':''}${e.val}</span></li>`).join('')}</ul>
+ <button class="main" onclick="start()">Commencer la séance</button></div>
+ <button style="width:100%;margin-top:12px" onclick="setup()">Changer mes réglages (repart à la semaine 1)</button>`;
+}
+
+// --- Séance guidée ---
+let P;
+function start(){P={s:session(sel),e:-1,set:1,t0:Date.now()};$('#nav').innerHTML='';awake();chrono(300,'Échauffement','Mobilité et cardio léger',()=>{P.e=0;work()})}
+function quit(){if(confirm('Arrêter la séance ?'))go('prog')}
+function chrono(sec,title,sub,next){
+ clearInterval(timer);const end=Date.now()+sec*1000;
+ app.innerHTML=`<h1>${title}</h1><p class="mut">${sub}</p><div class="ring"><svg width="220" height="220"><circle cx="110" cy="110" r="100"/><circle class="p" id="arc" cx="110" cy="110" r="100"/></svg><b id="tps"></b></div><button class="main" id="skip">Passer</button><button style="width:100%;margin-top:8px" onclick="quit()">Arrêter</button>`;
+ const fin=()=>{clearInterval(timer);buzz([200,100,200]);next()};
+ const tick=()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));$('#tps').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('#arc').style.strokeDashoffset=628*(1-r/sec);if(!r)fin()};
+ $('#skip').onclick=fin;tick();timer=setInterval(tick,250);
+}
+function work(){
+ const e=P.s.list[P.e];
+ app.innerHTML=`<p class="mut">Exercice ${P.e+1}/${P.s.list.length}</p><div class="bar"><i style="width:${P.e/P.s.list.length*100}%"></i></div>
+ <div class="card"><h1>${e.nom}</h1><p class="mut">Série ${P.set}/${e.sets}</p><div class="count" style="font-size:54px">${e.val}</div></div>
+ <button class="main" onclick="next()">Série terminée</button><button style="width:100%;margin-top:8px" onclick="quit()">Arrêter</button>`;
+}
+function next(){
+ const e=P.s.list[P.e];
+ if(P.set<e.sets){P.set++;return chrono(e.rest,'Repos','Ensuite : série '+P.set,work)}
+ P.e++;P.set=1;
+ if(P.e<P.s.list.length)return chrono(e.rest||60,'Repos','Ensuite : '+P.s.list[P.e].nom,work);
+ S.done++;S.log.unshift({d:Date.now(),t:P.s.titre,m:Math.max(1,Math.round((Date.now()-P.t0)/60000))});S.log=S.log.slice(0,50);save();stop();buzz([100,50,100,50,300]);
+ app.innerHTML=`<div class="done">🏆</div><h1 style="text-align:center">Séance terminée !</h1><p class="mut" style="text-align:center">Bois de l’eau et repose-toi.</p><button class="main" onclick="go('prog')">Continuer</button>`;
+}
+
+// --- Compteur de pompes ---
+let N,mode='cam';
+function pompes(){
+ stop();N=0;
+ app.innerHTML=`<h1>Pompes</h1><div class="row"><button class="${mode=='cam'?'on':''}" onclick="mode='cam';pompes()">Caméra</button><button class="${mode=='nez'?'on':''}" onclick="mode='nez';pompes()">Toucher (nez)</button></div>
+ <div class="count" id="n">0</div><p class="mut" style="text-align:center" id="msg">Record : ${S.best}</p>
+ ${mode=='cam'?`<video id="v" muted playsinline hidden></video><button class="main" id="go" onclick="camera()">Démarrer la caméra</button><p class="mut" style="margin-top:10px">Pose le téléphone à plat au sol, écran vers le haut, sous ton visage. Mets-toi bras tendus, puis descends. L’image reste sur ton téléphone.</p>`
+ :`<button class="pad" id="pad">Touche ici avec le nez en bas de chaque pompe</button>`}
+ <div class="row" style="margin-top:10px"><button onclick="add(-1)">−1</button><button onclick="add(1)">+1</button><button onclick="pompes()">Remettre à 0</button></div>`;
+ if(mode=='nez'){awake();let last=0;$('#pad').onpointerdown=()=>{if(Date.now()-last>700){last=Date.now();add(1)}}}
+}
+function add(k){
+ N=Math.max(0,N+k);const el=$('#n');el.textContent=N;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+ if(k>0)buzz(60);
+ if(N>S.best){S.best=N;save()}
+}
+let detP;
+function loadDet(){return detP??=(async()=>{
+ const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+ const m=await import(base+'/vision_bundle.mjs');
+ return m.FaceDetector.createFromOptions(await m.FilesetResolver.forVisionTasks(base+'/wasm'),{runningMode:'VIDEO',baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'}});
+})().catch(e=>{detP=null;throw e})}
+async function camera(){
+ const msg=$('#msg'),v=$('#v'),b=$('#go');b.hidden=true;msg.textContent='Chargement… (internet requis la première fois)';
+ try{
+  const det=await loadDet();
+  if(!v.isConnected)return;
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});
+  if(!v.isConnected){st.getTracks().forEach(t=>t.stop());return}
+  stream=st;v.srcObject=st;v.hidden=false;await v.play();awake();
+  const C=counter();let lt=-1;
+  const loop=()=>{
+   if(v.currentTime!=lt){lt=v.currentTime;
+    const d=det.detectForVideo(v,performance.now()).detections[0];
+    const r=C(d?d.boundingBox.width/v.videoWidth:0,performance.now());
+    if(r.rep)add(1);msg.textContent=r.msg}
+   cam=requestAnimationFrame(loop)};
+  loop();
+ }catch(e){stop();b.hidden=false;v.hidden=true;msg.textContent='Caméra indisponible : autorise-la, vérifie internet, ou utilise le mode « Toucher ».'}
+}
+// Compte à partir de la largeur du visage : il grossit quand on descend.
+function counter(){
+ let cal=[],base=0,f=0,down=false,since=0;
+ return (w,now)=>{
+  if(!base){ if(w){cal.push(w);f=w}else cal=[];
+   if(cal.length>=20){base=cal.slice().sort((a,b)=>a-b)[10]}
+   return {msg:w?'Reste bras tendus…':'Place ton visage au-dessus de la caméra'}}
+  if(w)f=f*.5+w*.5;
+  // visage perdu alors qu'il grossissait = trop près, donc en bas
+  const low=w?f>base*1.3:f>base*1.2;
+  const up=w&&f<base*1.12;
+  let rep=false;
+  if(!down&&low){down=true;since=now}
+  else if(down&&up){down=false;rep=now-since>250}
+  return {rep,msg:down?'Remonte !':'Descends'}
+ };
+}
+
+// --- Suivi ---
+function suivi(){
+ app.innerHTML=`<h1>Suivi</h1><div class="row"><div class="card" style="flex:1"><div class="count" style="font-size:48px">${S.done}</div><p class="mut" style="text-align:center">séances</p></div><div class="card" style="flex:1"><div class="count" style="font-size:48px">${S.best}</div><p class="mut" style="text-align:center">record pompes</p></div></div>
+ <div class="card">${S.log.length?'<ul>'+S.log.map(l=>`<li><span>${l.t}</span><span>${new Date(l.d).toLocaleDateString('fr-FR')} · ${l.m} min</span></li>`).join('')+'</ul>':'<p class="mut">Ta première séance apparaîtra ici.</p>'}</div>`;
+}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awake()});
+S.cfg?go('prog'):setup();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
