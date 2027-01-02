@@ -322,7 +322,7 @@ button{min-height:48px;touch-action:manipulation}
 @media(min-width:430px){.hero-dashboard{padding:26px 23px}.workout-card{padding:20px}}
 @media(prefers-reduced-motion:reduce){.home-head,.week-overview,.exercise-row{animation:none!important}}
 
-</style>
+.biomech-stage{margin:0 0 16px;padding:12px 8px 8px;border:1px solid #c6ff3d25;border-radius:20px;background:radial-gradient(ellipse at 50% 45%,#c6ff3d0c,transparent 68%),linear-gradient(145deg,#172129,#10171d);overflow:hidden}.biomech-canvas{display:block;width:100%;height:220px;max-width:440px;margin:auto}.biomech-label{display:flex;align-items:center;justify-content:center;gap:8px;color:#a9b6bd;font-size:9px;font-weight:850;letter-spacing:1.6px;padding:2px 0 5px}.biomech-label i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}</style>
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -441,40 +441,36 @@ const ART={
 'Rameur ou elliptique':['M20 118H180M150 118V55M40 128L40 118M165 128V118','',[82,45],'M78 58L74 98L116 80L140 108M77 66L108 74L134 76','M62 60L72 98L104 108L140 108M64 68L48 86L78 80','M62 104H86M134 76L150 80','M60 104H84M78 80L150 80',[64,47]],
 'Tapis de course incliné':['M25 126L175 98M170 99V50L150 46','M96 68L104 32',[108,19],'M96 68L120 82L122 108M96 68L86 92L62 119M102 40L122 56L136 48M102 40L86 58L76 72','M96 68L106 94L94 113M96 68L84 82L60 90M102 40L96 62L108 76M102 40L116 54L132 50','M40 123H44','M80 116H84']
 };
-const art=n=>{
- const a=ART[n];if(!a)return'';
- const [m,b,h,l1,l2,p1,p2]=a;
- const kind=/press|pompes/i.test(n)?'press'
-  :/row|tirage|rowing|superman/i.test(n)?'pull'
-  :/squat|fente|leg press|extension|curl|pont|glute/i.test(n)?'legs'
-  :/raise|pec deck|butterfly|abduct|élévation/i.test(n)?'raise'
-  :/tapis|course/i.test(n)?'cardio':'steady';
- const motion=rm?'':`<style>
-  .exercise-illustration .moving-limb{transform-box:fill-box;transform-origin:center;animation:limb-${kind} 1.8s cubic-bezier(.45,0,.25,1) infinite}
-  .exercise-illustration .moving-accent{transform-box:fill-box;transform-origin:center;animation:accent-${kind} 1.8s cubic-bezier(.45,0,.25,1) infinite}
-  .exercise-illustration .athlete-head{transform-box:fill-box;transform-origin:center;animation:head-bob 1.8s ease-in-out infinite}
-  .exercise-illustration .machine-glow{animation:machine-glow 2.4s ease-in-out infinite}
-  </style>`;
- return `<span class="exercise-illustration kind-${kind}">
-  <i class="illustration-glow"></i>
-  <svg class="art" viewBox="10 -8 180 143" role="img" aria-label="Illustration animée : ${n}">
-   <defs><linearGradient id="limbGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8ff43"/><stop offset="1" stop-color="#7df5b2"/></linearGradient></defs>
-   <path class="machine-glow" d="${m}" stroke="#64717d" stroke-width="5" fill="none"/>
-   <path d="${b}" stroke="#f4f7f5" stroke-width="7" fill="none"/>
-   <g class="moving-limb"><path d="${l1}" stroke="#f4f7f5" stroke-width="7" fill="none"/></g>
-   <g class="moving-accent"><path d="${p1}" stroke="url(#limbGlow)" stroke-width="6" fill="none"/></g>
-   <circle class="athlete-head" cx="${h[0]}" cy="${h[1]}" r="10" fill="#f4f7f5"/>
-   <circle cx="${h[0]}" cy="${h[1]}" r="15" fill="none" stroke="#c8ff43" stroke-opacity=".22" stroke-width="1.5"/>
-  </svg>
-  <span class="illustration-caption">MOUVEMENT EN BOUCLE</span>
-  ${motion}
- </span>`;
-};
+
+const art=n=>'<div class="biomech-stage"><canvas id="biomech" class="biomech-canvas" role="img" aria-label="Animation biomécanique : '+n+'"></canvas><div class="biomech-label"><i></i> SIMULATION DU MOUVEMENT</div></div>';
+let biomechFrame=0;
+function stopBiomech(){if(biomechFrame)cancelAnimationFrame(biomechFrame);biomechFrame=0}
+function drawBiomech(name){
+ stopBiomech();const c=document.getElementById('biomech');if(!c)return;const x=c.getContext('2d');if(!x)return;
+ const n=name.toLowerCase(),kind=/pec deck|butterfly|reverse pec|abduct|lateral raise/.test(n)?'fly':/leg press|hack squat/.test(n)?'legpress':/leg extension/.test(n)?'extension':/leg curl/.test(n)?'curl':/glute drive|hip thrust/.test(n)?'hip':/lat pulldown|tirage vertical/.test(n)?'pulldown':/row|rowing/.test(n)?'row':/biceps|curl/.test(n)?'curlarm':/triceps/.test(n)?'triceps':/shoulder press/.test(n)?'shoulder':/dip/.test(n)?'dip':'press';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let t0=performance.now(),w=320,dpr=1;
+ const resize=()=>{w=Math.max(280,c.clientWidth);dpr=Math.min(devicePixelRatio||1,2);c.width=w*dpr;c.height=220*dpr;x.setTransform(dpr,0,0,dpr,0,0)};resize();
+ const L=(a,b,col='#e9eff1',sw=8)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);x.strokeStyle=col;x.lineWidth=sw;x.lineCap='round';x.stroke()};
+ const J=p=>{x.beginPath();x.arc(p[0],p[1],5,0,Math.PI*2);x.fillStyle='#c6ff3d';x.fill()};
+ const limb=(a,b,c)=>{L(a,b);L(b,c);J(a);J(b);J(c)};
+ const frame=()=>{if(kind==='legpress'){L([25,190],[295,190],'#596873',8);L([55,180],[80,48],'#596873',8);L([80,48],[270,30],'#596873',8);L([270,30],[285,180],'#596873',8)}else if(kind==='fly'){L([160,190],[160,55],'#596873',8);L([75,190],[245,190],'#596873',8);L([160,70],[65,40],'#596873',7);L([160,70],[255,40],'#596873',7)}else if(kind==='pulldown'){L([260,190],[260,22],'#596873',8);L([260,22],[85,22],'#596873',8);L([85,22],[85,55],'#596873',8)}else if(kind==='row'){L([25,190],[290,190],'#596873',8);L([270,190],[270,65],'#596873',8)}else{L([35,190],[285,190],'#596873',8);L([75,185],[75,35],'#596873',8);L([75,35],[255,35],'#596873',8);L([255,35],[255,185],'#596873',8)}};
+ const draw=now=>{const p=reduced?.5:(1-Math.cos((now-t0)*Math.PI/1800))/2;x.clearRect(0,0,w,220);const g=x.createRadialGradient(w/2,100,2,w/2,110,180);g.addColorStop(0,'#c6ff3d18');g.addColorStop(1,'#0c121700');x.fillStyle=g;x.fillRect(0,0,w,220);x.save();x.translate((w-320)/2,0);frame();
+  x.beginPath();x.arc(132,48,13,0,Math.PI*2);x.fillStyle='#e9eff1';x.fill();L([132,65],[132,137],'#e9eff1',17);L([132,137],[112,185],'#e9eff1',11);L([132,137],[157,185],'#e9eff1',11);
+  if(['press','shoulder','dip','triceps','curlarm'].includes(kind)){const sh=kind==='shoulder'?[130,76]:[137,82],el=kind==='shoulder'?[145-5*p,57-20*p]:[170+20*p,105-25*p],hand=kind==='shoulder'?[158-5*p,34-20*p]:[210+20*p,105-25*p];limb(sh,el,hand);L(hand,[hand[0]+22,hand[1]],'#c6ff3d',5)}
+  else if(kind==='pulldown'||kind==='row'){const el=kind==='pulldown'?[112+22*p,75+40*p]:[175+32*p,108],hand=kind==='pulldown'?[112+22*p,30+40*p]:[230-35*p,108];limb([132,76],el,hand);L(hand,kind==='pulldown'?[260,30]:[270,65],'#c6ff3d',5)}
+  else if(kind==='fly'){const le=[112-25*p,92],re=[152+25*p,92],lh=[82-35*p,70],rh=[238+35*p,70];limb([132,76],le,lh);limb([132,76],re,rh);L(lh,[160-95*p,42],'#c6ff3d',5);L(rh,[160+95*p,42],'#c6ff3d',5)}
+  else if(['legpress','extension','curl'].includes(kind)){const knee=kind==='legpress'?[188-25*p,166-45*p]:[180,150],ankle=kind==='legpress'?[245-42*p,105-45*p]:kind==='extension'?[215,188-60*p]:[205,170+15*p];limb([132,137],knee,ankle);L(ankle,[ankle[0]+25,ankle[1]+3],'#c6ff3d',6)}
+  else if(kind==='hip'){L([132,86],[185,125-28*p],'#e9eff1',17);L([185,125-28*p],[225,138-28*p],'#e9eff1',10);L([180,105-28*p],[235,105-28*p],'#c6ff3d',6)}
+  else{limb([132,76],[112,110],[105,150]);limb([132,76],[152,110],[160,150])}
+  x.fillStyle='#a1afb7';x.font='10px system-ui';x.fillText('PHASE DE RETOUR CONTRÔLÉ',16,211);x.restore();if(!reduced)biomechFrame=requestAnimationFrame(draw)};
+ draw(t0);
+}
+
 
 /* ---------- Navigation ---------- */
 let tab='prog',timer,cam,stream,lock,poseDet,rafConfetti;
 function stop(){
- clearInterval(timer);timer=0;cancelAnimationFrame(cam);cam=0;
+ stopBiomech();clearInterval(timer);timer=0;cancelAnimationFrame(cam);cam=0;
  stream&&stream.getTracks().forEach(t=>t.stop());stream=null;
  lock&&!lock.released&&lock.release().catch(()=>{});lock=null;
 }
@@ -580,6 +576,7 @@ function work(){
  </div>
  <button class="main exercise-action" onclick="next()">Série terminée <span aria-hidden="true">→</span></button>
  <button class="ghost" style="width:100%;margin-top:8px" onclick="quit()">Arrêter la séance</button>`;
+ drawBiomech(e.nom);
 }
 function next(){
  const e=P.s.list[P.e];
