@@ -172,6 +172,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-colo
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px}
 .hidden{display:none!important}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+/* Transitions entre les écrans et retours visuels */
+@keyframes screenSwap{0%{opacity:0;transform:translateY(15px) scale(.992);filter:blur(4px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes navSelect{0%{transform:scale(.94);box-shadow:0 0 0 0 #c6ff3d00}55%{transform:scale(1.035);box-shadow:0 0 0 5px #c6ff3d12}100%{transform:scale(1);box-shadow:0 5px 18px #c6ff3d22}}
+@keyframes buttonPressGlow{0%{box-shadow:0 0 0 0 #c6ff3d00}45%{box-shadow:0 0 0 5px #c6ff3d18}100%{box-shadow:0 0 0 0 #c6ff3d00}}
+#app.screen-swap{animation:screenSwap .48s cubic-bezier(.16,1,.3,1) both}
+nav button.on{animation:navSelect .38s cubic-bezier(.16,1,.3,1) both}
+button:not(:disabled):active{filter:brightness(1.08)}
+.main:not(:disabled):active{animation:buttonPressGlow .32s ease-out}
+.ghost:not(:disabled):active{border-color:#c6ff3d55;background:#c6ff3d12}
+button:focus-visible{outline-offset:4px;box-shadow:0 0 0 4px #c6ff3d20}
+@media(hover:hover){
+  .main:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 30px #c6ff3d40}
+  .ghost:not(:disabled):hover{border-color:#c6ff3d45;background:#c6ff3d10}
+}
+@media(prefers-reduced-motion:reduce){
+  #app.screen-swap{animation:none!important}
+  nav button.on{animation:none!important}
+}
+
 /* Animations dédiées aux écrans Séance et Suivi */
 @keyframes sessionTitleIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes timerHalo{0%,100%{box-shadow:0 0 0 0 #c6ff3d00}50%{box-shadow:0 0 34px 5px #c6ff3d18}}
@@ -326,7 +345,7 @@ function nav(){
  $('#nav').innerHTML=S.cfg?[['prog','Programme'],['pompes','Pompes'],['suivi','Suivi']]
   .map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${l}</button>`).join(''):'';
 }
-function go(t){stop();tab=t;nav();scrollTo(0,0);({prog:home,pompes,suivi})[t]()}
+function go(t){stop();tab=t;nav();scrollTo(0,0);app.classList.remove('screen-swap');void app.offsetWidth;app.classList.add('screen-swap');({prog:home,pompes,suivi})[t]()}
 
 /* ---------- Questionnaire ---------- */
 const Q=[['but','Ton objectif',[['muscle','Prendre du muscle'],['poids','Perdre du poids'],['forme','Être en forme']]],
