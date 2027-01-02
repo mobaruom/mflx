@@ -54,6 +54,37 @@ h2{font-size:19px;letter-spacing:-.35px;margin:20px 0 8px}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 #c6ff3d00}50%{box-shadow:0 0 22px 2px #c6ff3d44}}
 @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+@keyframes cardReveal{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes heroBreath{0%,100%{box-shadow:0 18px 44px #0005,inset 0 1px #ffffff12}50%{box-shadow:0 20px 52px #0006,inset 0 1px #ffffff18,0 0 28px #c6ff3d0c}}
+@keyframes heroSweep{0%{transform:translateX(-150%) skewX(-18deg);opacity:0}15%{opacity:.55}55%,100%{transform:translateX(260%) skewX(-18deg);opacity:0}}
+@keyframes buttonShine{0%,65%{transform:translateX(-150%) skewX(-20deg)}100%{transform:translateX(240%) skewX(-20deg)}}
+@keyframes navEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes iconDraw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes softPulse{0%,100%{filter:drop-shadow(0 0 3px #c6ff3d22)}50%{filter:drop-shadow(0 0 9px #c6ff3d77)}}
+.hero{animation:heroBreath 6s ease-in-out infinite;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:-20% auto -20% -35%;width:35%;background:linear-gradient(90deg,transparent,#ffffff16,transparent);transform:skewX(-18deg);animation:heroSweep 7s ease-in-out infinite;pointer-events:none;z-index:0}
+.card{animation:cardReveal .55s cubic-bezier(.16,1,.3,1) both}
+.card:nth-of-type(1){animation-delay:.04s}
+.card:nth-of-type(2){animation-delay:.10s}
+.card:nth-of-type(3){animation-delay:.16s}
+.card:nth-of-type(4){animation-delay:.22s}
+.card:nth-of-type(5){animation-delay:.28s}
+@media(hover:hover){.card:hover{transform:translateY(-3px);border-color:#c6ff3d38;box-shadow:0 20px 48px #0008,0 0 24px #c6ff3d0c}}
+button{position:relative;overflow:hidden;will-change:transform}
+.main:after{content:"";position:absolute;top:-35%;bottom:-35%;left:-45%;width:28%;background:linear-gradient(90deg,transparent,#ffffff75,transparent);transform:skewX(-20deg);animation:buttonShine 5.5s ease-in-out infinite;pointer-events:none}
+nav{animation:navEnter .45s cubic-bezier(.16,1,.3,1) both}
+nav button{transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s,box-shadow .22s}
+nav button:active{transform:translateY(2px) scale(.96)}
+nav button.on{animation:softPulse 3s ease-in-out infinite}
+.ex .art path{stroke-dasharray:1;stroke-dashoffset:0;animation:iconDraw 1.1s ease-out both}
+.ex .art circle{animation:softPulse 3s ease-in-out infinite}
+li{transition:background .2s,padding .2s}
+li:active{background:#c6ff3d0b;padding-left:5px;padding-right:5px}
+.bar i{overflow:hidden}
+.bar i:after{animation:shimmer 1.45s linear infinite}
+.ring .p{animation:softPulse 2.8s ease-in-out infinite}
+
 button{
   font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;
   background:var(--line);color:var(--txt);cursor:pointer;
