@@ -207,6 +207,86 @@ button:focus-visible{outline-offset:4px;box-shadow:0 0 0 4px #c6ff3d20}
 @media(hover:hover){.metric-card:hover{transform:translateY(-4px);border-color:#c6ff3d42;box-shadow:0 22px 48px #0008,0 0 24px #c6ff3d12}.metric-card:hover .count{transform:scale(1.06);text-shadow:0 0 28px #c6ff3d55}}
 .summary-card{animation:metricRise .6s .18s both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Refonte globale : tableau de bord, programme et confort mobile */
+:root{
+ --bg:#080d12;--card:#151e27;--line:#2a3944;--txt:#f5f8f6;--mut:#9aaab2;
+ --acc:#c8ff43;--acc2:#7df5b2;--shadow:0 18px 48px #0007;--glow:#c8ff3d20;
+}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.012em}
+h1{letter-spacing:-1.45px;font-weight:850}
+h2{font-weight:780;letter-spacing:-.55px}
+button{min-height:48px;touch-action:manipulation}
+.home-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 18px;animation:homeRise .55s both}
+.home-head .eyebrow{margin-bottom:3px}
+.home-date{font-size:13px;color:var(--mut);text-transform:capitalize}
+.settings-btn{width:46px;height:46px;min-height:46px;padding:0;border-radius:16px;background:#ffffff0b;border:1px solid #ffffff18;font-size:21px;color:var(--txt);transition:transform .25s,border-color .25s,background .25s}
+.settings-btn:active{transform:rotate(35deg) scale(.92)}
+.hero-dashboard{padding:23px 20px 19px;border-radius:28px;background:linear-gradient(145deg,#1d302d 0%,#17262a 48%,#17251e 100%);border-color:#c8ff3d35}
+.hero-dashboard:after{width:230px;height:230px;right:-110px;top:-125px;background:#c8ff3d18}
+.hero-orbit{position:absolute;width:185px;height:185px;right:-78px;bottom:-112px;border:1px solid #c8ff3d25;border-radius:50%;box-shadow:0 0 0 18px #c8ff3d08,0 0 0 38px #c8ff3d05}
+.hero-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:20px}
+.hero-kicker,.section-kicker,.workout-label{font-size:10px;font-weight:850;letter-spacing:1.55px;color:#c8ff43}
+.hero-dashboard h1{font-size:clamp(31px,8vw,39px);line-height:1.04;margin-bottom:15px}
+.accent-text{color:var(--acc)}
+.hero-phase{font-size:15px;font-weight:800;margin-top:8px}
+.hero-description{font-size:12px;line-height:1.5;max-width:290px}
+.hero-progress-head{display:flex;justify-content:space-between;align-items:center;margin-top:21px;font-size:11px;color:#c4d0c8}
+.hero-progress-head strong{font-size:16px;color:var(--acc);font-variant-numeric:tabular-nums}
+.hero-progress{height:9px;background:#ffffff16;margin-top:8px}
+.hero-progress i{box-shadow:0 0 15px #c8ff3d77}
+.hero-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:9px;letter-spacing:1px;font-weight:800;color:#a8b8b0}
+.week-overview{margin-top:27px;animation:homeRise .55s .08s both}
+.section-head{margin:0 2px 13px}
+.section-head h2{font-size:21px;margin:2px 0 0}
+.section-kicker{font-size:9px;color:#93a9a0}
+.week-count{font-size:23px;font-weight:850;color:var(--acc);font-variant-numeric:tabular-nums}
+.week-count small{font-size:13px;color:var(--mut);font-weight:650}
+.week-progress{height:5px;border-radius:8px;background:#ffffff12;overflow:hidden;margin:0 2px 13px}
+.week-progress div{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 12px #c8ff3d66;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.week-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.day-chip{position:relative;display:flex;min-width:0;min-height:73px;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 3px;border:1px solid #ffffff12;border-radius:17px;background:#ffffff08;color:var(--mut);transition:transform .2s,border-color .2s,background .2s}
+.day-chip span{font-size:8px;letter-spacing:1px;font-weight:800}
+.day-chip b{font-size:22px;line-height:1.15;color:var(--txt)}
+.day-chip i{position:absolute;right:7px;top:5px;font-size:11px;font-style:normal;color:var(--mut)}
+.day-chip.selected{background:#c8ff4315;border-color:#c8ff4366;box-shadow:inset 0 0 20px #c8ff4309,0 5px 18px #0003}
+.day-chip.selected b,.day-chip.selected i{color:var(--acc)}
+.day-chip.completed i{color:var(--acc)}
+.day-chip:active{transform:scale(.95)}
+.workout-heading{margin-top:29px}
+.duration-pill{padding:7px 10px;border-radius:99px;background:#c8ff4312;border:1px solid #c8ff432b;color:var(--acc);font-size:11px;font-weight:800;white-space:nowrap}
+.workout-card{margin-top:0;padding:17px 15px 16px;border-radius:25px;background:linear-gradient(155deg,#1c2630,#141b22);border-color:#ffffff17}
+.workout-card-top{display:flex;align-items:center;justify-content:space-between}
+.workout-index{font-size:32px;line-height:1;font-weight:900;color:#c8ff43;letter-spacing:-2px}
+.workout-label{font-size:9px;color:var(--mut)}
+.workout-title{font-size:24px;margin:9px 0 3px!important}
+.workout-subtitle{font-size:12px}
+.exercise-list{margin-top:15px}
+.exercise-row{display:flex;align-items:center;gap:9px;min-height:58px;padding:7px 0;border-bottom:1px solid #ffffff10;animation:homeRise .45s both}
+.exercise-row:nth-child(2){animation-delay:.04s}.exercise-row:nth-child(3){animation-delay:.08s}.exercise-row:nth-child(4){animation-delay:.12s}.exercise-row:nth-child(5){animation-delay:.16s}
+.exercise-number{width:20px;flex:none;color:#71818a;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums}
+.exercise-visual{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:12px;background:#0b1218;border:1px solid #ffffff0d;overflow:hidden}
+.exercise-visual .art{width:52px;height:43px;max-height:none;filter:none}
+.exercise-visual .art path{stroke-width:7}
+.exercise-name{min-width:0;flex:1;font-size:12px;line-height:1.3;font-weight:700}
+.exercise-value{font-size:10px;color:var(--acc);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.start-workout{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;border-radius:16px;min-height:58px;font-size:15px}
+.start-arrow{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#10201422;font-size:19px;transition:transform .2s}
+.start-workout:active .start-arrow{transform:translate(3px,-3px)}
+.home-bottom-note{display:flex;align-items:center;gap:10px;margin:17px 4px 2px;color:var(--mut);font-size:11px}
+.note-icon{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:9px;background:#c8ff4312;color:var(--acc)}
+@keyframes homeRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:370px){
+ body{padding-left:12px;padding-right:12px}
+ .hero-dashboard{padding:20px 16px}
+ .day-chip{min-height:66px}
+ .exercise-row{gap:6px}
+ .exercise-name{font-size:11px}
+ .exercise-value{font-size:9px}
+}
+@media(min-width:430px){.hero-dashboard{padding:26px 23px}.workout-card{padding:20px}}
+@media(prefers-reduced-motion:reduce){.home-head,.week-overview,.exercise-row{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -371,21 +451,41 @@ let sel=0;
 function home(i){
  if(!S.cfg)return setup();
  const c=S.cfg,w=week(),ph=PHASE(w),sp=split(c);
- sel=i??(sel||0); if(sel>=sp.length)sel=0;
+ sel=i??(sel||0);if(sel>=sp.length)sel=0;
  const s=session(sel);
- app.innerHTML=`<div class="hero">
-  <div class="eyebrow">MON COACH SPORT <span class="badge">SEMAINE ${w}/8</span></div>
-  <h1>On continue.<br><span style="color:var(--acc)">Tu progresses.</span></h1>
-  <p style="font-weight:750;margin-top:13px">${ph[0]}</p><p class="mut">${ph[1]}</p>
-  <div class="bar"><i style="width:${w/8*100}%"></i></div>
-  <p class="mut" style="font-size:12px;margin-top:8px">${Math.round(w/8*100)} % du programme accompli</p>
+ const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+ const doneWeek=S.log.filter(l=>Number(l.d)>=monday.getTime()).length;
+ const pct=Math.min(100,Math.round(doneWeek/Math.max(1,c.jours)*100));
+ const today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ const safeTitle=s.titre.replace(/</g,'&lt;');
+ app.innerHTML=\`
+ <div class="home-head">
+  <div><div class="eyebrow">MON COACH SPORT</div><p class="home-date">\${today}</p></div>
+  <button class="settings-btn" aria-label="Personnaliser les réglages" onclick="setup()">⚙</button>
  </div>
- <div class="section-head"><h2>Ta semaine</h2><span class="tag">${c.jours} séances prévues</span></div>
- <div class="row" style="margin-top:16px">${sp.map((d,k)=>`<button class="${k==sel?'on':''}" onclick="home(${k})">J${k+1}</button>`).join('')}</div>
- <div class="card" style="margin-top:10px"><div class="eyebrow">SÉANCE ${sel+1} · AUJOURD’HUI</div><h2 style="font-size:23px;margin:0 0 5px">${s.titre}</h2><p class="mut">Environ ${s.min} min · échauffement compris</p>
- <ul>${s.list.map(e=>`<li><span class="ex">${art(e.nom)}<span>${e.nom}${e.type=='s'?' <span class="tag">temps</span>':''}</span></span><span>${e.sets>1?e.sets+' × ':''}${e.val||(e.reps||'')}</span></li>`).join('')}</ul>
- <button class="main" onclick="start()">Commencer la séance</button></div>
- <button class="ghost" style="width:100%;margin-top:12px" onclick="setup()">⚙️ Personnaliser mes réglages</button>`;
+ <section class="hero hero-dashboard">
+  <div class="hero-orbit"></div>
+  <div class="hero-topline"><span class="hero-kicker">TON RENDEZ-VOUS SPORTIF</span><span class="badge">SEMAINE \${w}/8</span></div>
+  <h1>Chaque séance<br><span class="accent-text">te fait avancer.</span></h1>
+  <p class="hero-phase">\${ph[0]}</p><p class="mut hero-description">\${ph[1]}</p>
+  <div class="hero-progress-head"><span>Progression du programme</span><strong>\${Math.round(w/8*100)}%</strong></div>
+  <div class="bar hero-progress"><i style="width:\${w/8*100}%"></i></div>
+  <div class="hero-foot"><span>PROGRAMME 8 SEMAINES</span><span>\${S.done} séance\${S.done>1?'s':''} terminée\${S.done>1?'s':''}</span></div>
+ </section>
+ <div class="week-overview">
+  <div class="section-head"><div><span class="section-kicker">RÉGULARITÉ</span><h2>Ta semaine</h2></div><span class="week-count">\${doneWeek}<small> / \${c.jours}</small></span></div>
+  <div class="week-progress"><div style="width:\${pct}%"></div></div>
+  <div class="week-days">\${sp.map((d,k)=>\`<button class="day-chip \${k==sel?'selected':''} \${k<doneWeek?'completed':''}" onclick="home(\${k})"><span>JOUR</span><b>\${k+1}</b><i>\${k<doneWeek?'✓':'·'}</i></button>\`).join('')}</div>
+ </div>
+ <div class="section-head workout-heading"><div><span class="section-kicker">À TON RYTHME</span><h2>La séance du jour</h2></div><span class="duration-pill">◷ \${s.min} min</span></div>
+ <section class="card workout-card">
+  <div class="workout-card-top"><span class="workout-index">0\${sel+1}</span><span class="workout-label">SÉANCE GUIDÉE</span></div>
+  <h2 class="workout-title">\${safeTitle}</h2>
+  <p class="mut workout-subtitle">Échauffement inclus · \${s.list.length} exercices</p>
+  <div class="exercise-list">\${s.list.map((e,k)=>\`<div class="exercise-row"><span class="exercise-number">\${String(k+1).padStart(2,'0')}</span><span class="exercise-visual">\${art(e.nom)}</span><span class="exercise-name">\${e.nom}</span><span class="exercise-value">\${e.sets>1?e.sets+' × ':''}\${e.val||(e.reps||'')}</span></div>\`).join('')}</div>
+  <button class="main start-workout" onclick="start()"><span>Commencer la séance</span><span class="start-arrow">↗</span></button>
+ </section>
+ <div class="home-bottom-note"><span class="note-icon">✦</span><span>La régularité fait la différence. Avance à ton rythme.</span></div>\`;
 }
 
 /* ---------- Séance guidée ---------- */
