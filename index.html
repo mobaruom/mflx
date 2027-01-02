@@ -454,8 +454,8 @@ const art=n=>{
   .exercise-illustration .athlete-head{transform-box:fill-box;transform-origin:center;animation:head-bob 1.8s ease-in-out infinite}
   .exercise-illustration .machine-glow{animation:machine-glow 2.4s ease-in-out infinite}
   </style>`;
- return `<div class="exercise-illustration kind-${kind}">
-  <div class="illustration-glow"></div>
+ return `<span class="exercise-illustration kind-${kind}">
+  <i class="illustration-glow"></i>
   <svg class="art" viewBox="10 -8 180 143" role="img" aria-label="Illustration animée : ${n}">
    <defs><linearGradient id="limbGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8ff43"/><stop offset="1" stop-color="#7df5b2"/></linearGradient></defs>
    <path class="machine-glow" d="${m}" stroke="#64717d" stroke-width="5" fill="none"/>
@@ -467,7 +467,7 @@ const art=n=>{
   </svg>
   <span class="illustration-caption">MOUVEMENT EN BOUCLE</span>
   ${motion}
- </div>`;
+ </span>`;
 };
 
 /* ---------- Navigation ---------- */
