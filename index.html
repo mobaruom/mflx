@@ -460,34 +460,34 @@ function home(i){
  const pct=Math.min(100,Math.round(doneWeek/Math.max(1,c.jours)*100));
  const today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const safeTitle=s.titre.replace(/</g,'&lt;');
- app.innerHTML=\`
+ app.innerHTML=`
  <div class="home-head">
-  <div><div class="eyebrow">MON COACH SPORT</div><p class="home-date">\${today}</p></div>
+  <div><div class="eyebrow">MON COACH SPORT</div><p class="home-date">${today}</p></div>
   <button class="settings-btn" aria-label="Personnaliser les réglages" onclick="setup()">⚙</button>
  </div>
  <section class="hero hero-dashboard">
   <div class="hero-orbit"></div>
-  <div class="hero-topline"><span class="hero-kicker">TON RENDEZ-VOUS SPORTIF</span><span class="badge">SEMAINE \${w}/8</span></div>
+  <div class="hero-topline"><span class="hero-kicker">TON RENDEZ-VOUS SPORTIF</span><span class="badge">SEMAINE ${w}/8</span></div>
   <h1>Chaque séance<br><span class="accent-text">te fait avancer.</span></h1>
-  <p class="hero-phase">\${ph[0]}</p><p class="mut hero-description">\${ph[1]}</p>
-  <div class="hero-progress-head"><span>Progression du programme</span><strong>\${Math.round(w/8*100)}%</strong></div>
-  <div class="bar hero-progress"><i style="width:\${w/8*100}%"></i></div>
-  <div class="hero-foot"><span>PROGRAMME 8 SEMAINES</span><span>\${S.done} séance\${S.done>1?'s':''} terminée\${S.done>1?'s':''}</span></div>
+  <p class="hero-phase">${ph[0]}</p><p class="mut hero-description">${ph[1]}</p>
+  <div class="hero-progress-head"><span>Progression du programme</span><strong>${Math.round(w/8*100)}%</strong></div>
+  <div class="bar hero-progress"><i style="width:${w/8*100}%"></i></div>
+  <div class="hero-foot"><span>PROGRAMME 8 SEMAINES</span><span>${S.done} séance${S.done>1?'s':''} terminée${S.done>1?'s':''}</span></div>
  </section>
  <div class="week-overview">
-  <div class="section-head"><div><span class="section-kicker">RÉGULARITÉ</span><h2>Ta semaine</h2></div><span class="week-count">\${doneWeek}<small> / \${c.jours}</small></span></div>
-  <div class="week-progress"><div style="width:\${pct}%"></div></div>
-  <div class="week-days">\${sp.map((d,k)=>\`<button class="day-chip \${k==sel?'selected':''} \${k<doneWeek?'completed':''}" onclick="home(\${k})"><span>JOUR</span><b>\${k+1}</b><i>\${k<doneWeek?'✓':'·'}</i></button>\`).join('')}</div>
+  <div class="section-head"><div><span class="section-kicker">RÉGULARITÉ</span><h2>Ta semaine</h2></div><span class="week-count">${doneWeek}<small> / ${c.jours}</small></span></div>
+  <div class="week-progress"><div style="width:${pct}%"></div></div>
+  <div class="week-days">${sp.map((d,k)=>`<button class="day-chip ${k==sel?'selected':''} ${k<doneWeek?'completed':''}" onclick="home(${k})"><span>JOUR</span><b>${k+1}</b><i>${k<doneWeek?'✓':'·'}</i></button>`).join('')}</div>
  </div>
- <div class="section-head workout-heading"><div><span class="section-kicker">À TON RYTHME</span><h2>La séance du jour</h2></div><span class="duration-pill">◷ \${s.min} min</span></div>
+ <div class="section-head workout-heading"><div><span class="section-kicker">À TON RYTHME</span><h2>La séance du jour</h2></div><span class="duration-pill">◷ ${s.min} min</span></div>
  <section class="card workout-card">
-  <div class="workout-card-top"><span class="workout-index">0\${sel+1}</span><span class="workout-label">SÉANCE GUIDÉE</span></div>
-  <h2 class="workout-title">\${safeTitle}</h2>
-  <p class="mut workout-subtitle">Échauffement inclus · \${s.list.length} exercices</p>
-  <div class="exercise-list">\${s.list.map((e,k)=>\`<div class="exercise-row"><span class="exercise-number">\${String(k+1).padStart(2,'0')}</span><span class="exercise-visual">\${art(e.nom)}</span><span class="exercise-name">\${e.nom}</span><span class="exercise-value">\${e.sets>1?e.sets+' × ':''}\${e.val||(e.reps||'')}</span></div>\`).join('')}</div>
+  <div class="workout-card-top"><span class="workout-index">0${sel+1}</span><span class="workout-label">SÉANCE GUIDÉE</span></div>
+  <h2 class="workout-title">${safeTitle}</h2>
+  <p class="mut workout-subtitle">Échauffement inclus · ${s.list.length} exercices</p>
+  <div class="exercise-list">${s.list.map((e,k)=>`<div class="exercise-row"><span class="exercise-number">${String(k+1).padStart(2,'0')}</span><span class="exercise-visual">${art(e.nom)}</span><span class="exercise-name">${e.nom}</span><span class="exercise-value">${e.sets>1?e.sets+' × ':''}${e.val||(e.reps||'')}</span></div>`).join('')}</div>
   <button class="main start-workout" onclick="start()"><span>Commencer la séance</span><span class="start-arrow">↗</span></button>
  </section>
- <div class="home-bottom-note"><span class="note-icon">✦</span><span>La régularité fait la différence. Avance à ton rythme.</span></div>\`;
+ <div class="home-bottom-note"><span class="note-icon">✦</span><span>La régularité fait la différence. Avance à ton rythme.</span></div>`;
 }
 
 /* ---------- Séance guidée ---------- */
