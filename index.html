@@ -203,6 +203,38 @@ button:focus-visible{outline-offset:4px;box-shadow:0 0 0 4px #c6ff3d20}
 .ring b{transition:transform .18s cubic-bezier(.2,.8,.2,1),text-shadow .18s}
 .exercise-focus{animation:exerciseEnter .62s cubic-bezier(.16,1,.3,1) both;border-color:#c6ff3d30;box-shadow:0 18px 48px #0007,0 0 30px #c6ff3d0c}
 .exercise-focus .art{animation:iconInk .7s ease-out both}
+
+/* Illustrations d'exercices : mouvement lisible, sans morphing SVG saccadé */
+.exercise-illustration{height:190px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #c8ff4318;border-radius:20px;background:radial-gradient(ellipse at 50% 62%,#c8ff4312,transparent 65%),linear-gradient(145deg,#111a20,#10161c);margin:-1px -1px 18px}
+.exercise-illustration .art{width:100%;height:100%;max-height:180px;position:relative;z-index:1;filter:drop-shadow(0 8px 14px #0008)}
+.illustration-glow{position:absolute;width:118px;height:118px;border-radius:50%;background:#c8ff4310;filter:blur(22px);animation:glow 3s ease-in-out infinite}
+.illustration-caption{position:absolute;z-index:2;right:11px;bottom:9px;font-size:8px;letter-spacing:1.5px;font-weight:850;color:#9eafaa}
+@keyframes limb-press{0%,100%{transform:translate(0,0) rotate(0)}48%{transform:translate(8px,-5px) rotate(3deg)}}
+@keyframes accent-press{0%,100%{transform:translate(0,0)}48%{transform:translate(10px,-6px)}}
+@keyframes limb-pull{0%,100%{transform:translate(0,0) rotate(0)}48%{transform:translate(-7px,5px) rotate(-3deg)}}
+@keyframes accent-pull{0%,100%{transform:translate(0,0)}48%{transform:translate(-9px,6px)}}
+@keyframes limb-legs{0%,100%{transform:translateY(0) rotate(0)}48%{transform:translateY(7px) rotate(2deg)}}
+@keyframes accent-legs{0%,100%{transform:translateY(0)}48%{transform:translateY(8px)}}
+@keyframes limb-raise{0%,100%{transform:translateY(3px) rotate(0)}48%{transform:translateY(-7px) rotate(-3deg)}}
+@keyframes accent-raise{0%,100%{transform:translateY(3px)}48%{transform:translateY(-9px)}}
+@keyframes limb-cardio{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes accent-cardio{0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+@keyframes limb-steady{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes accent-steady{0%,100%{opacity:.8}50%{opacity:1}}
+@keyframes head-bob{0%,100%{transform:translateY(0)}48%{transform:translateY(-2px)}}
+@keyframes machine-glow{0%,100%{opacity:.78}50%{opacity:1}}
+.exercise-focus{padding:16px}
+.exercise-focus h1{font-size:clamp(25px,6vw,32px);margin:0 0 7px}
+.exercise-focus .count{line-height:1.05;margin:12px 0 2px;color:var(--acc);text-shadow:0 0 28px #c8ff3d30}
+.exercise-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.exercise-step{font-size:11px;font-weight:850;letter-spacing:1.2px;color:var(--acc)}
+.exercise-series{display:flex;gap:6px;align-items:center}
+.exercise-series i{width:19px;height:5px;border-radius:8px;background:#ffffff20}
+.exercise-series i.done{background:var(--acc);box-shadow:0 0 10px #c8ff3d55}
+.exercise-series i.current{background:#f5f8f6;box-shadow:0 0 9px #ffffff55}
+.exercise-action{animation:buttonPressGlow 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.exercise-illustration *{animation:none!important}}
+
 .session-progress{height:10px;background:#ffffff12}.session-progress i{box-shadow:0 0 14px #c6ff3d55}
 .metric-card{animation:metricRise .55s cubic-bezier(.16,1,.3,1) both;transition:transform .25s,border-color .25s,box-shadow .25s}
 .metric-card .count{transition:transform .25s,text-shadow .25s}
@@ -410,9 +442,32 @@ const ART={
 };
 const art=n=>{
  const a=ART[n];if(!a)return'';
- const an=(k,x,y)=>rm?'':`<animate attributeName="${k}" values="${x};${y};${x}" dur="${n.startsWith('Tapis')?1:2.4}s" repeatCount="indefinite"/>`;
- const [m,b,h,l1,l2,p1,p2,h2]=a;
- return `<svg class="art" viewBox="10 -8 180 143" role="img" aria-label="${n}"><path d="${m}" stroke="#5d6773" stroke-width="5"/><path d="${b}" stroke="#f2f4f7" stroke-width="7"/><path d="${l1}" stroke="#f2f4f7" stroke-width="7">${an('d',l1,l2)}</path><path d="${p1}" stroke="#c6ff3d" stroke-width="6">${an('d',p1,p2)}</path><circle cx="${h[0]}" cy="${h[1]}" r="10" fill="#f2f4f7">${h2?an('cx',h[0],h2[0])+an('cy',h[1],h2[1]):''}</circle></svg>`;
+ const [m,b,h,l1,l2,p1,p2]=a;
+ const kind=/press|pompes/i.test(n)?'press'
+  :/row|tirage|rowing|superman/i.test(n)?'pull'
+  :/squat|fente|leg press|extension|curl|pont|glute/i.test(n)?'legs'
+  :/raise|pec deck|butterfly|abduct|élévation/i.test(n)?'raise'
+  :/tapis|course/i.test(n)?'cardio':'steady';
+ const motion=rm?'':`<style>
+  .exercise-illustration .moving-limb{transform-box:fill-box;transform-origin:center;animation:limb-${kind} 1.8s cubic-bezier(.45,0,.25,1) infinite}
+  .exercise-illustration .moving-accent{transform-box:fill-box;transform-origin:center;animation:accent-${kind} 1.8s cubic-bezier(.45,0,.25,1) infinite}
+  .exercise-illustration .athlete-head{transform-box:fill-box;transform-origin:center;animation:head-bob 1.8s ease-in-out infinite}
+  .exercise-illustration .machine-glow{animation:machine-glow 2.4s ease-in-out infinite}
+  </style>`;
+ return `<div class="exercise-illustration kind-${kind}">
+  <div class="illustration-glow"></div>
+  <svg class="art" viewBox="10 -8 180 143" role="img" aria-label="Illustration animée : ${n}">
+   <defs><linearGradient id="limbGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8ff43"/><stop offset="1" stop-color="#7df5b2"/></linearGradient></defs>
+   <path class="machine-glow" d="${m}" stroke="#64717d" stroke-width="5" fill="none"/>
+   <path d="${b}" stroke="#f4f7f5" stroke-width="7" fill="none"/>
+   <g class="moving-limb"><path d="${l1}" stroke="#f4f7f5" stroke-width="7" fill="none"/></g>
+   <g class="moving-accent"><path d="${p1}" stroke="url(#limbGlow)" stroke-width="6" fill="none"/></g>
+   <circle class="athlete-head" cx="${h[0]}" cy="${h[1]}" r="10" fill="#f4f7f5"/>
+   <circle cx="${h[0]}" cy="${h[1]}" r="15" fill="none" stroke="#c8ff43" stroke-opacity=".22" stroke-width="1.5"/>
+  </svg>
+  <span class="illustration-caption">MOUVEMENT EN BOUCLE</span>
+  ${motion}
+ </div>`;
 };
 
 /* ---------- Navigation ---------- */
@@ -512,12 +567,18 @@ function chrono(sec,title,sub,next){
 }
 function work(){
  const e=P.s.list[P.e];
- app.innerHTML=`<p class="mut">Exercice ${P.e+1}/${P.s.list.length}</p>
- <div class="bar session-progress"><i style="width:${P.e/P.s.list.length*100}%"></i></div>
- <div class="card exercise-focus">${art(e.nom)}<h1>${e.nom}</h1><p class="mut">Série ${P.set}/${e.sets}</p>
- <div class="count" style="font-size:54px">${e.val||e.reps||''}</div></div>
- <button class="main" onclick="next()">Série terminée</button>
- <button class="ghost" style="width:100%;margin-top:8px" onclick="quit()">Arrêter</button>`;
+ const pct=Math.round((P.e+(P.set-1)/e.sets)/P.s.list.length*100);
+ const series=Array.from({length:e.sets},(_,i)=>`<i class="${i<P.set-1?'done':i===P.set-1?'current':''}"></i>`).join('');
+ app.innerHTML=`<div class="exercise-meta"><span class="exercise-step">EXERCICE ${String(P.e+1).padStart(2,'0')} / ${String(P.s.list.length).padStart(2,'0')}</span><span class="mut">${pct}%</span></div>
+ <div class="bar session-progress"><i style="width:${pct}%"></i></div>
+ <div class="card exercise-focus">
+  ${art(e.nom)}
+  <div class="exercise-meta"><span class="mut">SÉRIE ${P.set} SUR ${e.sets}</span><span class="exercise-series">${series}</span></div>
+  <h1>${e.nom}</h1><p class="mut">Garde un mouvement contrôlé et régulier.</p>
+  <div class="count">${e.val||e.reps||''}</div>
+ </div>
+ <button class="main exercise-action" onclick="next()">Série terminée <span aria-hidden="true">→</span></button>
+ <button class="ghost" style="width:100%;margin-top:8px" onclick="quit()">Arrêter la séance</button>`;
 }
 function next(){
  const e=P.s.list[P.e];
