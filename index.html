@@ -375,15 +375,19 @@ function start(){P={s:session(sel),e:-1,set:1,t0:Date.now()};$('#nav').innerHTML
  chrono(300,'Échauffement','Mobilité et cardio léger',()=>{P.e=0;work()})}
 function quit(){if(confirm('Arrêter la séance ?'))go('prog')}
 function chrono(sec,title,sub,next){
- clearInterval(timer);const end=Date.now()+sec*1000;
+ clearInterval(timer);
+ let remaining=sec,last=Date.now(),running=true,finished=false;
  app.innerHTML=`<h1>${title}</h1><div class="mut">${sub}</div>
  <div class="ring"><svg width="230" height="230"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6ff3d"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs><circle cx="115" cy="115" r="100"/><circle class="p" id="arc" cx="115" cy="115" r="100"/></svg><b id="tps"></b></div>
- <button class="main" id="skip">Passer</button><button class="ghost" style="width:100%;margin-top:8px" onclick="quit()">Arrêter</button>`;
- const fin=()=>{clearInterval(timer);buzz([200,100,200]);next()};
- const tick=()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));
+ <button class="main" id="pause">Pause</button><button class="ghost" id="skip" style="width:100%;margin-top:8px">Passer</button>
+ <button class="ghost" style="width:100%;margin-top:8px" onclick="quit()">Arrêter</button>`;
+ const fin=()=>{if(finished)return;finished=true;clearInterval(timer);timer=0;buzz([200,100,200]);next()};
+ const paint=()=>{const r=Math.max(0,Math.ceil(remaining));
   $('#tps').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
-  $('#arc').style.strokeDashoffset=628*(1-r/sec);if(!r)fin()};
- $('#skip').onclick=fin;tick();timer=setInterval(tick,250);
+  $('#arc').style.strokeDashoffset=628*(1-r/sec)};
+ const tick=()=>{const now=Date.now();if(running){remaining-=Math.max(0,(now-last)/1000);if(remaining<=0){remaining=0;paint();return fin()}}last=now;paint()};
+ $('#pause').onclick=()=>{running=!running;last=Date.now();$('#pause').textContent=running?'Pause':'Reprendre'};
+ $('#skip').onclick=fin;paint();timer=setInterval(tick,200);
 }
 function work(){
  const e=P.s.list[P.e];
