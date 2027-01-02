@@ -521,10 +521,37 @@ async function camera(){
 
 /* ---------- Suivi ---------- */
 function suivi(){
- app.innerHTML=`<h1>Suivi</h1>
- <div class="row"><div class="card" style="flex:1"><div class="count" style="font-size:48px">${S.done}</div><p class="mut" style="text-align:center">séances</p></div>
- <div class="card" style="flex:1"><div class="count" style="font-size:48px">${S.best}</div><p class="mut" style="text-align:center">record pompes</p></div></div>
- <div class="card">${S.log.length?'<ul>'+S.log.map(l=>`<li><span>${l.t}</span><span>${new Date(l.d).toLocaleDateString('fr-FR')} · ${l.m} min</span></li>`).join('')+'</ul>':'<p class="mut">Ta première séance apparaîtra ici.</p>'}</div>`;
+ const total=S.log.reduce((n,l)=>n+(Number(l.m)||0),0);
+ const avg=S.log.length?Math.round(total/S.log.length):0;
+ const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+ const thisWeek=S.log.filter(l=>Number(l.d)>=monday.getTime()).length;
+ const rows=S.log.map(l=>`<li><span>${String(l.t||'Séance').replace(/</g,'&lt;')}</span><span>${new Date(l.d).toLocaleDateString('fr-FR')} · ${Number(l.m)||0} min</span></li>`).join('');
+ app.innerHTML=`<h1>Suivi</h1><p class="mut">Tes progrès, séance après séance.</p>
+ <div class="row">
+  <div class="card" style="flex:1"><div class="count" style="font-size:42px">${S.done}</div><p class="mut" style="text-align:center">séances terminées</p></div>
+  <div class="card" style="flex:1"><div class="count" style="font-size:42px">${S.best}</div><p class="mut" style="text-align:center">record pompes</p></div>
+ </div>
+ <div class="row">
+  <div class="card" style="flex:1"><div class="count" style="font-size:36px">${thisWeek}</div><p class="mut" style="text-align:center">cette semaine</p></div>
+  <div class="card" style="flex:1"><div class="count" style="font-size:36px">${total}</div><p class="mut" style="text-align:center">minutes au total</p></div>
+ </div>
+ <div class="card"><p class="mut">Durée moyenne par séance</p><h2 style="font-size:30px;margin:4px 0">${avg} min</h2>
+  <div class="bar"><i style="width:${Math.min(100,thisWeek/Math.max(1,S.cfg?.jours||3)*100)}%"></i></div>
+  <p class="mut" style="margin-top:8px">${thisWeek} / ${S.cfg?.jours||3} séances hebdomadaires</p>
+ </div>
+ <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Historique</h2><button class="ghost" onclick="exportLog()">Exporter CSV</button></div>
+  ${rows?'<ul>'+rows+'</ul>':'<p class="mut" style="margin-top:12px">Ta première séance apparaîtra ici.</p>'}
+  ${S.log.length?'<button class="danger" style="width:100%;margin-top:12px" onclick="clearLog()">Effacer l’historique</button>':''}
+ </div>`;
+}
+function exportLog(){
+ const csv=['Date;Séance;Durée (min)',...S.log.map(l=>[new Date(l.d).toLocaleDateString('fr-FR'),l.t,l.m].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';'))].join('\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='mon-coach-sport-historique.csv';a.click();URL.revokeObjectURL(url);
+}
+function clearLog(){
+ if(!confirm('Effacer tout l’historique des séances ? Cette action est irréversible.'))return;
+ S.log=[];S.done=0;save();suivi();
 }
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awake()});
